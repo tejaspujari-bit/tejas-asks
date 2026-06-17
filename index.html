@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Question for You 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--rose:#c0455e;--blush:#f7d6dd;--deep:#1a0a0f;--gold:#d4a853;--cream:#fdf6f0}
+  body{font-family:'Lato',sans-serif;background:var(--deep);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;position:relative}
+  .hearts-bg{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .heart-float{position:absolute;bottom:-60px;font-size:1.4rem;animation:floatUp linear infinite;opacity:0}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(-15deg);opacity:0}10%{opacity:.6}90%{opacity:.3}100%{transform:translateY(-110vh) rotate(15deg);opacity:0}}
+  .card{position:relative;z-index:10;background:var(--cream);border-radius:24px;padding:2.5rem 2.2rem 2.2rem;max-width:500px;width:92vw;text-align:center;box-shadow:0 30px 80px rgba(192,69,94,.35),0 0 0 1px rgba(212,168,83,.2);animation:cardIn .9s cubic-bezier(.22,1,.36,1) both;max-height:92vh;overflow-y:auto}
+  @keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .emoji-top{font-size:3rem;margin-bottom:.5rem;display:block;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  h1{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--rose);margin-bottom:.4rem;line-height:1.2}
+  .subtitle{font-family:'Playfair Display',serif;font-style:italic;color:#8a5060;font-size:.95rem;margin-bottom:1.2rem}
+  .message{font-size:.95rem;color:#5a3040;line-height:1.75;margin-bottom:1.6rem;padding:.9rem 1.1rem;background:rgba(192,69,94,.07);border-left:3px solid var(--rose);border-radius:0 10px 10px 0;text-align:left}
+  .screen{display:none}.screen.active{display:block}
+  label{display:block;font-size:.8rem;color:#8a5060;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;text-align:left}
+  input[type="text"],input[type="date"],textarea{width:100%;padding:.7rem 1rem;border:1.5px solid #e8c8d0;border-radius:10px;font-family:'Lato',sans-serif;font-size:.93rem;color:var(--deep);background:#fff;outline:none;margin-bottom:1rem;transition:border-color .2s}
+  input:focus,textarea:focus{border-color:var(--rose)}
+  textarea{resize:vertical;min-height:65px}
+  .btn{display:inline-block;padding:.8rem 2rem;border-radius:50px;border:none;font-family:'Playfair Display',serif;font-size:1rem;cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-yes{background:linear-gradient(135deg,var(--rose),#a03050);color:#fff;box-shadow:0 6px 20px rgba(192,69,94,.4)}
+  .btn-no{background:transparent;color:#b08090;border:1.5px solid #e0b8c0;margin-left:.8rem}
+  .btn-no:hover{background:#fff0f3}
+  .btn-next{background:linear-gradient(135deg,var(--rose),#a03050);color:#fff;box-shadow:0 6px 18px rgba(192,69,94,.35);width:100%;margin-top:.8rem}
+  .btn-submit{background:linear-gradient(135deg,var(--gold),#c09040);color:#fff;box-shadow:0 6px 20px rgba(212,168,83,.4);width:100%;margin-top:.4rem}
+  .divider{height:1px;background:linear-gradient(to right,transparent,#e8c8d0,transparent);margin:1.2rem 0}
+  .sent-icon{font-size:3rem;margin-bottom:1rem;display:block}
+  .spinner{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .error-msg{color:#c0455e;font-size:.83rem;margin-top:-.5rem;margin-bottom:.7rem;text-align:left}
+
+  /* Choice grid */
+  .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin-bottom:1.1rem}
+  .choice-item{background:#fff;border:2px solid #e8c8d0;border-radius:12px;padding:.6rem .3rem;cursor:pointer;transition:all .18s;font-size:.78rem;color:#5a3040;display:flex;flex-direction:column;align-items:center;gap:.25rem;line-height:1.2}
+  .choice-item:hover{border-color:var(--rose);background:#fff5f7}
+  .choice-item.selected{border-color:var(--rose);background:linear-gradient(135deg,#fce8ed,#fff0f3);box-shadow:0 3px 12px rgba(192,69,94,.2)}
+  .choice-item .ci-emoji{font-size:1.5rem}
+  .section-label{font-size:.78rem;color:#8a5060;text-transform:uppercase;letter-spacing:.08em;text-align:left;margin-bottom:.5rem;margin-top:.2rem}
+
+  /* Progress dots */
+  .progress{display:flex;justify-content:center;gap:.5rem;margin-bottom:1.2rem}
+  .dot{width:8px;height:8px;border-radius:50%;background:#e8c8d0;transition:background .3s}
+  .dot.active{background:var(--rose)}
+
+  .confetti-piece{position:fixed;width:10px;height:10px;top:-10px;border-radius:2px;animation:confettiFall linear forwards;pointer-events:none;z-index:9999}
+  @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="hearts-bg" id="heartsBg"></div>
+<div class="card">
+
+  <!-- S1: Main question -->
+  <div class="screen active" id="s1">
+    <span class="emoji-top">🌹</span>
+    <h1>Will You Go On a Date With Me?</h1>
+    <p class="subtitle">— A question from the heart</p>
+    <div class="message">
+      Hey 😊<br><br>
+      I've been thinking about this for a while, and I finally gathered the courage to ask —
+      would you like to go on a special date with me?
+      I promise it'll be a lovely time, just the two of us. 💕
+    </div>
+    <button class="btn btn-yes" onclick="sayYes()">💖 Yes, I'd love to!</button>
+    <button class="btn btn-no" id="noBtn" onmouseenter="runAway(this)" ontouchstart="runAway(this)">Nah 🙈</button>
+  </div>
+
+  <!-- S2: Food choices -->
+  <div class="screen" id="s2">
+    <div class="progress"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+    <span class="emoji-top">🍽️</span>
+    <h1>What Shall We Eat?</h1>
+    <p class="subtitle">Pick your favourite food vibes</p>
+    <div class="divider"></div>
+    <p class="section-label">🌏 Cuisines</p>
+    <div class="choice-grid" id="cuisineGrid">
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🍕</span>Italian</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🍣</span>Japanese</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🍛</span>Indian</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🥘</span>Continental</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🥗</span>Healthy</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🌮</span>Mexican</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🍜</span>Chinese</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🧆</span>Middle East</div>
+      <div class="choice-item" onclick="toggle(this,'cuisine')"><span class="ci-emoji">🍔</span>American</div>
+    </div>
+    <p class="section-label">🍰 Dessert &amp; Drinks</p>
+    <div class="choice-grid" id="dessertGrid">
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">☕</span>Coffee</div>
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">🍦</span>Ice Cream</div>
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">🧁</span>Cupcakes</div>
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">🍰</span>Cake</div>
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">🧋</span>Bubble Tea</div>
+      <div class="choice-item" onclick="toggle(this,'dessert')"><span class="ci-emoji">🥤</span>Smoothies</div>
+    </div>
+    <button class="btn btn-next" onclick="goTo('s3')">Next → Pick a Place 📍</button>
+  </div>
+
+  <!-- S3: Place choices -->
+  <div class="screen" id="s3">
+    <div class="progress"><div class="dot"></div><div class="dot active"></div><div class="dot"></div></div>
+    <span class="emoji-top">📍</span>
+    <h1>Where Should We Go?</h1>
+    <p class="subtitle">Choose the perfect spot for us</p>
+    <div class="divider"></div>
+    <p class="section-label">🏨 Dining &amp; Hotels</p>
+    <div class="choice-grid" id="hotelGrid">
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🏨</span>Fine Dining</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🌃</span>Rooftop</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🕯️</span>Candlelit</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🍷</span>Lounge Bar</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🌊</span>Waterfront</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🌴</span>Garden Rest.</div>
+    </div>
+    <p class="section-label">☕ Cafés &amp; Chill</p>
+    <div class="choice-grid" id="cafeGrid">
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">☕</span>Cosy Café</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">📚</span>Book Café</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🎵</span>Music Café</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🌸</span>Garden Café</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🎨</span>Art Café</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🧇</span>Brunch Spot</div>
+    </div>
+    <p class="section-label">🌿 Outdoors &amp; Fun</p>
+    <div class="choice-grid" id="outdoorGrid">
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🌿</span>Nature Park</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🎡</span>Amusement</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🎬</span>Movies</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🏝️</span>Picnic</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🛍️</span>Shopping</div>
+      <div class="choice-item" onclick="toggle(this,'place')"><span class="ci-emoji">🎭</span>Theatre</div>
+    </div>
+    <button class="btn btn-next" onclick="goTo('s4')">Next → Pick a Date 📅</button>
+  </div>
+
+  <!-- S4: Date/time form (no name field) -->
+  <div class="screen" id="s4">
+    <div class="progress"><div class="dot"></div><div class="dot"></div><div class="dot active"></div></div>
+    <span class="emoji-top">🥰</span>
+    <h1>Almost There!</h1>
+    <p class="subtitle">When works best for you?</p>
+    <div class="divider"></div>
+
+    <label for="prefDate">Preferred Date 📅</label>
+    <input type="date" id="prefDate" />
+
+    <label for="prefTime">Preferred Time ⏰</label>
+    <input type="text" id="prefTime" placeholder="e.g. 7:00 PM" />
+
+    <label for="loveNote">A little note for me? 💌 (optional)</label>
+    <textarea id="loveNote" placeholder="Anything you want to say..."></textarea>
+
+    <div id="formError" class="error-msg" style="display:none;"></div>
+    <button class="btn btn-submit" id="submitBtn" onclick="submitResponse()">Send My Answer 💌</button>
+  </div>
+
+  <!-- S5: Sent -->
+  <div class="screen" id="s5">
+    <span class="sent-icon">💌</span>
+    <h1>Message Sent!</h1>
+    <p class="subtitle">Can't wait to see you! 🌟</p>
+    <div class="divider"></div>
+    <div class="message" style="text-align:center;">
+      Your answer is on its way. I'm already smiling! 😍<br><br>
+      See you very soon. This is going to be wonderful ✨
+    </div>
+  </div>
+
+  <!-- S6: Said No -->
+  <div class="screen" id="s6">
+    <span class="emoji-top">🥺</span>
+    <h1>Aww, okay...</h1>
+    <p class="subtitle">That's alright, maybe another time</p>
+    <div class="message">
+      No pressure at all 💕 Whenever you feel ready, I'll be here. Take care of yourself!
+    </div>
+    <button class="btn btn-yes" onclick="goTo('s2')">Wait — actually, Yes! 💖</button>
+  </div>
+
+</div>
+
+<script>
+  // Floating hearts
+  const hBg=document.getElementById('heartsBg');
+  const emojis=['❤️','💕','💗','🌹','💖','✨','🌸'];
+  for(let i=0;i<22;i++){
+    const h=document.createElement('span');h.className='heart-float';
+    h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left=Math.random()*100+'vw';h.style.fontSize=(0.9+Math.random()*1.4)+'rem';
+    const dur=7+Math.random()*10;h.style.animationDuration=dur+'s';h.style.animationDelay=(Math.random()*dur)+'s';
+    hBg.appendChild(h);
+  }
+
+  function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelector('.card').scrollTop=0;}
+  function goTo(id){showScreen(id);}
+  function sayYes(){showScreen('s2');launchConfetti();}
+  function sayNo(){showScreen('s6');}
+
+  // No button escape
+  let noClicks=0;
+  function runAway(btn){
+    const card=btn.closest('.card');const cR=card.getBoundingClientRect();const bR=btn.getBoundingClientRect();
+    btn.style.position='absolute';btn.style.left=(Math.random()*(cR.width-bR.width-20))+'px';btn.style.top=(Math.random()*(cR.height-bR.height-20))+'px';
+    if(++noClicks>=5)btn.style.display='none';
+  }
+
+  // Toggle choice items (multi-select)
+  const selections={cuisine:[],dessert:[],place:[]};
+  function toggle(el,group){
+    el.classList.toggle('selected');
+    const label=el.querySelector('.ci-emoji').nextSibling.textContent.trim()||el.textContent.trim();
+    const idx=selections[group].indexOf(label);
+    idx===-1?selections[group].push(label):selections[group].splice(idx,1);
+  }
+
+  // Confetti
+  function launchConfetti(){
+    const cols=['#c0455e','#f7d6dd','#d4a853','#ff6b8a','#fff','#a0d8ef'];
+    for(let i=0;i<80;i++){
+      const c=document.createElement('div');c.className='confetti-piece';
+      c.style.background=cols[Math.floor(Math.random()*cols.length)];
+      c.style.left=Math.random()*100+'vw';c.style.width=(6+Math.random()*8)+'px';c.style.height=(6+Math.random()*8)+'px';
+      c.style.borderRadius=Math.random()>.5?'50%':'2px';const dur=2+Math.random()*2;
+      c.style.animationDuration=dur+'s';c.style.animationDelay=Math.random()*1.5+'s';
+      document.body.appendChild(c);setTimeout(()=>c.remove(),(dur+1.5)*1000);
+    }
+  }
+
+  // ─── EmailJS config ───────────────────────────────────────────
+  // Setup once at https://emailjs.com (free, 200 emails/month):
+  // 1. Sign up → Add Service: Gmail → copy SERVICE_ID
+  // 2. Create Template → set To Email = tejaspujari1001@gmail.com
+  //    Add these variables in template body:
+  //    Date: {{date}} | Time: {{time}} | Food: {{food}} | Place: {{place}} | Note: {{note}}
+  //    Copy TEMPLATE_ID
+  // 3. Account → API Keys → copy PUBLIC_KEY
+  // 4. Replace the three values below and re-upload index.html
+
+  const EJ_SVC  = 'service_vn2p5qi';
+  const EJ_TPL  = 'template_biw6vhp';
+  const EJ_KEY  = 'O4HeJjCqND1Swkhb4';
+
+  function loadEJ(cb){
+    if(window.emailjs){cb();return;}
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+    s.onload=()=>{emailjs.init(EJ_KEY);cb();};
+    document.head.appendChild(s);
+  }
+
+  function submitResponse(){
+    const date =document.getElementById('prefDate').value;
+    const time =document.getElementById('prefTime').value.trim();
+    const note =document.getElementById('loveNote').value.trim();
+    const errEl=document.getElementById('formError');
+    if(!date){errEl.textContent='Pick a date for us 📅';errEl.style.display='block';return;}
+    errEl.style.display='none';
+    const btn=document.getElementById('submitBtn');
+    btn.innerHTML='<span class="spinner"></span> Sending...';
+    btn.disabled=true;
+
+    const food =[...selections.cuisine,...selections.dessert].join(', ')||'No preference';
+    const place=selections.place.join(', ')||'No preference';
+
+    loadEJ(()=>{
+      emailjs.send(EJ_SVC, EJ_TPL, {
+        date, time:time||'Not specified',
+        food, place, note:note||'(no note)'
+      })
+      .then(()=>{
+        launchConfetti();
+        showScreen('s5');
+      })
+      .catch(err=>{
+        console.error(err);
+        errEl.textContent='Setup not complete — see instructions in the code.';
+        errEl.style.display='block';
+        btn.innerHTML='Send My Answer 💌';
+        btn.disabled=false;
+      });
+    });
+  }
+</script>
+</body>
+</html>
